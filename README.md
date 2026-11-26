@@ -180,8 +180,7 @@ graph LR
 ### Prerequisites
 
 - **Go** 1.21+
-- **GCC** (aarch64-linux-gnu-gcc) — to compile the stub
-- **Linux ARM64** or cross-compilation environment
+- **AArch64 ELF cross toolchain** — to compile the stub. See the macOS setup below.
 
 ### Installation
 
@@ -234,26 +233,46 @@ make all
 
 ## Building
 
+### macOS
+
+From the repository root, install the AArch64 cross toolchain, build the CLI, and run the tests. [Homebrew toolchain](https://formulae.brew.sh/formula/aarch64-elf-gcc)
+
+```bash
+brew install aarch64-elf-gcc
+make all
+make test
+```
+
+The CLI is available at `build/vmpacker`. The macOS CLI and GUI process Linux ARM64 ELF files.
+
+The GUI also requires Go 1.23.6+, Node.js, npm, and the Xcode Command Line Tools. Install the Wails CLI at the version used by the project and make sure `wails` is on your `PATH`. [Wails installation](https://v2.wails.io/docs/gettingstarted/installation/)
+
+```bash
+go install github.com/wailsapp/wails/v2/cmd/wails@v2.11.0
+make gui
+```
+
+The app bundle is available at `vmp-gui/build/bin/vmp-gui.app`.
+
+`make demo` requires an ARM64 cross toolchain with a Linux libc. Pass the installed toolchain prefix, for example `make demo CROSS=aarch64-unknown-linux-gnu-`. [Linux cross toolchains for macOS](https://github.com/messense/homebrew-macos-cross-toolchains)
+
 ### Compile VM Interpreter Stub
 
 ```bash
-# Standard build (GCC)
-aarch64-linux-gnu-gcc -Os -nostdlib -fPIC -ffreestanding \
-  -o stub.elf stub/vm_interp_clean.c \
-  -T stub/vm_interp.lds
-aarch64-linux-gnu-objcopy -O binary stub.elf vm_interp.bin
+make stub
 ```
+
+This produces `build/vm_interp.bin` with the entry-point header and copies it to the CLI's embed directory.
 
 ### Compile CLI Tool
 
 ```bash
-go build -o vmpacker ./cmd/vmpacker/
+make packer
 ```
 
 ### Build GUI
 
 ```bash
-cd vmpacker
 make gui
 ```
 

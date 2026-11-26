@@ -180,9 +180,7 @@ graph LR
 ### 前置要求
 
 - **Go** 1.21+
-- **GCC** (aarch64-linux-gnu-gcc) — 编译 stub
-- **Python** 3.8+ — 自动化脚本
-- **Linux ARM64** 或交叉编译环境
+- **AArch64 ELF 交叉工具链** — 编译 stub。macOS 的安装方式见下文。
 
 ### 安装
 
@@ -235,30 +233,46 @@ make all
 
 ## Building
 
+### macOS
+
+在仓库根目录安装 AArch64 交叉工具链，再构建 CLI 并运行测试。 [Homebrew 工具链](https://formulae.brew.sh/formula/aarch64-elf-gcc)
+
+```bash
+brew install aarch64-elf-gcc
+make all
+make test
+```
+
+CLI 产物位于 `build/vmpacker`。macOS 版 CLI 和 GUI 处理的目标文件为 Linux ARM64 ELF。
+
+编译 GUI 还需要 Go 1.23.6+、Node.js、npm 和 Xcode 命令行工具。安装与项目依赖同版本的 Wails CLI，并确保 `wails` 在 `PATH` 中。 [Wails 安装说明](https://v2.wails.io/docs/gettingstarted/installation/)
+
+```bash
+go install github.com/wailsapp/wails/v2/cmd/wails@v2.11.0
+make gui
+```
+
+GUI 产物位于 `vmp-gui/build/bin/vmp-gui.app`。
+
+`make demo` 需要带 Linux libc 的 ARM64 交叉工具链。安装后传入对应的前缀，例如 `make demo CROSS=aarch64-unknown-linux-gnu-`。 [macOS Linux 交叉工具链](https://github.com/messense/homebrew-macos-cross-toolchains)
+
 ### 编译 VM 解释器 Stub
 
 ```bash
-# 标准版 (GCC)
-aarch64-linux-gnu-gcc -Os -nostdlib -fPIC -ffreestanding \
-  -o stub.elf stub/vm_interp_clean.c \
-  -T stub/vm_interp.lds
-aarch64-linux-gnu-objcopy -O binary stub.elf vm_interp.bin
-
-# OLLVM 混淆版
-# 使用 OLLVM 交叉编译器替换 GCC，启用 -mllvm 混淆选项
+make stub
 ```
+
+该命令生成带入口地址头部的 `build/vm_interp.bin`，并复制到 CLI 的嵌入目录。
 
 ### 编译 CLI 工具
 
 ```bash
-# vmpacker (Go 二进制，内嵌 stub blob)
-go build -o vmpacker ./cmd/vmpacker/
+make packer
 ```
 
 ### 编译 GUI
 
 ```bash
-cd vmpacker
 make gui
 ```
 
@@ -368,7 +382,7 @@ VMPacker 定义了一套自定义指令集架构（ISA），操作码采用**随
 
 ## Roadmap
 
-
+- [ ] **Linux amd64 ELF 保护** — [待实现方案](docs/linux-amd64-target.md)
 - [ ] **GUI 完整适配** — 完善 GUI 与后端保护引擎的完整集成
 - [ ] **混合模式** — 部分指令原生执行 + 部分 VM 保护
 - [ ] **动态操作码映射** — 每次保护生成不同 ISA 映射
