@@ -1,0 +1,23 @@
+Makefile
+  s_4907f357050072::t_c1580432ce576a 5,11-24,31-33,39,43,47-50,53,68,75,77,83-94,97-98,100,116,121,124,128-132,140-141,146-148,150-153
+README.md
+  s_4907f357050072::t_da65934e4be9dc 183,236-258,262,265-266,270
+internal/stubblob/main.go
+  s_4907f357050072::t_7c918fb96c67bf 1-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "13bd81ec35cbd1bf39cdf2eb12137b1a72cfbc48",
+  "prompts": {},
+  "sessions": {
+    "s_4907f357050072": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a21884-3fde-70b0-a8fd-7c44290e215b",
+        "model": "unknown"
+      },
+      "human_author": "Soulock <admin@5yweb.com>"
+    }
+  }
+}
